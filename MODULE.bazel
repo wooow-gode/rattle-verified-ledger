@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+
+"""A small demo built with Anthropic's Rattle language.
+
+The Rattle toolchain itself lives in the `rattle/` folder of
+github.com/anthropics/rattle, hence the strip_prefix. The commit is pinned
+so this demo builds against a known snapshot of the research preview.
+"""
+
+module(name = "rattle_demo")
+
+bazel_dep(name = "rattle")
+
+git_override(
+    module_name = "rattle",
+    commit = "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    remote = "https://github.com/anthropics/rattle",
+    strip_prefix = "rattle",
+)

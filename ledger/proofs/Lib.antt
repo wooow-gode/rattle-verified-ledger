@@ -1,0 +1,9 @@
+-- SPDX-License-Identifier: Apache-2.0
+--
+-- Every contract in this crate is arithmetic over natural numbers with one
+-- branch, so the default tactic is expected to discharge all goals.
+-- If a goal is left open, `bazel run //ledger:ledger.dev` prints it together
+-- with the facts it may use; answer it here rather than weakening a contract.
+
+mod proofs {𝓁} where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Command-line demo for the verified ledger core.
+//!
+//! This crate uses Rattle's Rust dialect for the printing and argument
+//! handling, and calls into `ledger`, whose contracts are proved at build
+//! time. Try:
+//!
+//!     bazel run //demo -- 90 50 100 30
+//!
+//! meaning: start from a balance of 90, deposit 50 with a cap of 100, then
+//! withdraw 30. All amounts are in cents.
+
+#![dialect(Rust)]
+
+use ledger::{can_afford, capped_deposit, clamp, withdraw};
+use std::env;
+
+fn dollars(cents: u64) -> String {
+    format!("{}.{:02}", cents / 100, cents % 100)
+}
+
+fn parse(args: &[String], index: usize, fallback: u64) -> u64 {
+    args.get(index)
+        .and_then(|text| text.parse::<u64>().ok())
+        .unwrap_or(fallback)
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    let opening = parse(&args, 1, 9_000);
+    let deposit = parse(&args, 2, 5_000);
+    let cap = parse(&args, 3, 10_000);
+    let spending = parse(&args, 4, 3_000);
+
+    // The ledger contracts ask callers to prove their preconditions
+    // (balance <= cap, amount <= balance). Clamping the inputs here is how
+    // this unproved shell establishes them.
+    let balance = clamp(opening, 0, cap);
+    println!("opening balance : {}", dollars(balance));
+
+    let balance = capped_deposit(balance, deposit, cap);
+    println!(
+        "after depositing {} (cap {}): {}",
+        dollars(deposit),
+        dollars(cap),
+        dollars(balance)
+    );
+
+    if can_afford(balance, spending) {
+        let balance = withdraw(balance, spending);
+        println!("after withdrawing {}: {}", dollars(spending), dollars(balance));
+    } else {
+        println!(
+            "cannot withdraw {} from {}",
+            dollars(spending),
+            dollars(balance)
+        );
+    }
+}

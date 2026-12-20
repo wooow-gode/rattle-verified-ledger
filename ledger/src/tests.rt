@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: Apache-2.0
+
+use crate::{can_afford, capped_deposit, clamp, withdraw};
+
+#[test]
+fn clamp_pulls_into_range() {
+    assert!(clamp(5, 10, 20) == 10);
+    assert!(clamp(15, 10, 20) == 15);
+    assert!(clamp(25, 10, 20) == 20);
+}
+
+#[test]
+fn deposit_stops_at_the_cap() {
+    assert!(capped_deposit(90, 5, 100) == 95);
+    assert!(capped_deposit(90, 50, 100) == 100);
+    assert!(capped_deposit(100, 1, 100) == 100);
+}
+
+#[test]
+fn affordability_and_withdrawal() {
+    assert!(can_afford(100, 100));
+    assert!(!can_afford(100, 101));
+    assert!(withdraw(100, 30) == 70);
+    assert!(withdraw(100, 100) == 0);
+}

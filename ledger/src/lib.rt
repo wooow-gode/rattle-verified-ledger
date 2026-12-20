@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! A tiny verified ledger core, written in plain Rattle.
+//!
+//! Every function carries a contract: `requires` is what the caller must
+//! prove, `ensures` is what this function guarantees in return. The build
+//! only succeeds if AnTT checks a proof of each contract, so the properties
+//! below hold for *every* input, not just the tested ones:
+//!
+//! - a clamped value always lands inside its range,
+//! - a capped deposit never exceeds the cap and never overflows,
+//! - a withdrawal conserves money exactly: `result + amount == balance`,
+//!   which also means a balance can never go negative.
+
+#![targets("x86_64-linux")]
+
+mod tests;
+
+/// Pull `value` into the range `[low, high]`.
+#[total]
+pub fn clamp(value: u64, low: u64, high: u64) -> u64
+    requires { low ≤ high }
+    ensures { result ≡ specs.clamped value low high }
+    ensures in_range { low ≤ result × result ≤ high }
+{
+    if value < low {
+        low
+    } else if high < value {
+        high
+    } else {
+        value
+    }
+}
+
+/// Deposit `amount` into `balance`, stopping at `cap`.
+///
+/// Unlike a wrapping or panicking `balance + amount`, this is total: the
+/// contract says the result is exactly `min(cap, balance + amount)`.
+#[total]
+pub fn capped_deposit(balance: u64, amount: u64, cap: u64) -> u64
+    requires { balance ≤ cap }
+    ensures { result ≡ specs.capped_sum balance amount cap }
+    ensures under_cap { result ≤ cap }
+{
+    if cap - balance < amount {
+        cap
+    } else {
+        balance + amount
+    }
+}
+
+/// Whether `balance` covers a withdrawal of `amount`.
+#[total]
+pub fn can_afford(balance: u64, amount: u64) -> bool
+    ensures { result ≡ leb amount balance }
+{
+    amount <= balance
+}
+
+/// Withdraw `amount` from `balance`.
+///
+/// The caller must prove the funds exist; in return the contract proves
+/// conservation of money, so no cent is created or destroyed here.
+#[total]
+pub fn withdraw(balance: u64, amount: u64) -> u64
+    requires { amount ≤ balance }
+    ensures { result + amount ≡ balance }
+{
+    balance - amount
+}

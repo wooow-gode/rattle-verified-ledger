@@ -86,3 +86,8 @@ demo/
 ## License
 
 Apache-2.0, same as Rattle itself. See [LICENSE](LICENSE).
+
+## CI status (2026-12-20)
+
+The GitHub Actions workflow currently fails before compiling this code: upstream Rattle's Bazel rules expect a prebuilt `build/rattle` compiler binary inside the Rattle tree ("Download build/rattle first, or run ./bootstrap.sh"), and Anthropic has not published a downloadable binary yet. Bootstrapping from source takes 4-6 
+hours and 32 GiB of memory, which exceeds free CI runners. Once a prebuilt compiler is published (or you bootstrap one locally and point the module override at that tree), the same workflow should build and prove the demo unchanged.

@@ -34,7 +34,7 @@ jobs:
           restore-keys: bazel-${{ runner.os }}-
 
       - name: Build (this also proves every contract)
-        run: bazel build --jobs=2 --local_ram_resources=12288 //...
+        run: bazel build --jobs=2 --local_resources=memory=12288 //...
 
       - name: Run the demo
-        run: bazel run --jobs=2 --local_ram_resources=12288 //demo -- 9000 5000 10000 3000
+        run: bazel run --jobs=2 --local_resources=memory=12288 //demo -- 9000 5000 10000 3000

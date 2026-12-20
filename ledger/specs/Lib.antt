@@ -1,0 +1,16 @@
+-- SPDX-License-Identifier: Apache-2.0
+--
+-- The vocabulary of the ledger's contracts, written in AnTT.
+-- These definitions never run; they state what the code must mean.
+
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+-- The value, pulled into the range [low, high].
+abbrev pub clamped : ℕ → ℕ → ℕ → ℕ
+clamped value low high = cond (ltb value low) low (cond (ltb high value) high value)
+
+-- A deposit that stops at the cap instead of overflowing past it.
+abbrev pub capped_sum : ℕ → ℕ → ℕ → ℕ
+capped_sum balance amount cap = cond (ltb cap (balance + amount)) cap (balance + amount)

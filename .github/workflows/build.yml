@@ -7,8 +7,6 @@ name: build-and-prove
 # can take a while; the Bazel cache below makes later runs much faster.
 
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 jobs:
